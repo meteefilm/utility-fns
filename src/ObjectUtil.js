@@ -103,6 +103,43 @@ const getFirstValue = (data, keys = [], options = {}) => {
     return normalizeReturnValue(defaultValue, { trim, stringify });
 };
 
+const getFirstRowValue = (rows = [], keys = [], options = {}) => {
+    const { defaultValue = "", trim = true, stringify = true } = options;
+    if (!Array.isArray(rows) || rows.length === 0) {
+        return normalizeReturnValue(defaultValue, { trim, stringify });
+    }
+
+    return getFirstValue(rows[0], keys, options);
+};
+
+const getFirstValueFromRows = (rows = [], keys = [], options = {}) => {
+    const {
+        defaultValue = "",
+        ignoreCase = true,
+        trim = true,
+        skipEmptyString = true,
+        stringify = true,
+    } = options;
+
+    if (!Array.isArray(rows) || !Array.isArray(keys)) {
+        return normalizeReturnValue(defaultValue, { trim, stringify });
+    }
+
+    for (const row of rows) {
+        if (!isPlainObject(row)) continue;
+
+        for (const key of keys) {
+            const dataKey = getObjectKey(row, key, { ignoreCase });
+            const value = dataKey !== undefined ? row[dataKey] : undefined;
+            if (!isEmptyValue(value, { trim, skipEmptyString })) {
+                return normalizeReturnValue(value, { trim, stringify });
+            }
+        }
+    }
+
+    return normalizeReturnValue(defaultValue, { trim, stringify });
+};
+
 const pickByKeys = (data, keys = [], options = {}) => {
     const { ignoreCase = true, includeMissing = false, defaultValue = undefined } = options;
     const result = {};
@@ -203,15 +240,89 @@ const buildName = (data, keys = [], separator = " ", options = {}) => {
     return joinText(values, separator, options);
 };
 
-const buildFullName = (data, keyGroups, separator = " ") => {
-    const groups = keyGroups || [
+const FULL_NAME_KEY_GROUPS = {
+    default: [
         ["titleName", "title", "prefix"],
         ["name", "Name", "firstName"],
         ["middleName"],
         ["surName", "SurName", "surname", "lastName"],
-    ];
+    ],
+    th: [
+        ["titleName", "title", "prefix", "titleNameTh", "titleTH", "titleTh"],
+        ["name", "Name", "firstName", "nameTh", "NameTh", "nameTH"],
+        ["middleName", "middleNameTh", "middleNameTH"],
+        ["surName", "SurName", "surname", "lastName", "surNameTh", "SurNameTh", "surnameTh", "lastNameTh", "surNameTH"],
+    ],
+    en: [
+        ["titleNameEn", "TitleNameEn", "titleEn", "TitleEn", "prefixEn", "titleNameEN", "titleEN"],
+        ["nameEn", "NameEn", "firstNameEn", "FirstNameEn", "nameEN", "firstNameEN"],
+        ["middleNameEn", "MiddleNameEn", "middleNameEN"],
+        ["surNameEn", "SurNameEn", "surnameEn", "SurnameEn", "lastNameEn", "LastNameEn", "surNameEN", "surnameEN", "lastNameEN"],
+    ],
+};
 
-    return buildName(data, groups, separator);
+const toKeyGroup = (value, fallback = []) => {
+    if (Array.isArray(value)) return value;
+    if (value === undefined || value === null) return fallback;
+    return [value];
+};
+
+const getFullNameGroups = (config) => {
+    if (Array.isArray(config)) return config;
+
+    if (typeof config === "string") {
+        return FULL_NAME_KEY_GROUPS[config.toLowerCase()] || FULL_NAME_KEY_GROUPS.default;
+    }
+
+    if (isPlainObject(config)) {
+        const preset = NullString(config.preset || config.lang || config.locale || "default").toLowerCase();
+        const baseGroups = config.keyGroups || FULL_NAME_KEY_GROUPS[preset] || FULL_NAME_KEY_GROUPS.default;
+        return [
+            toKeyGroup(config.titleKeys || config.titleKey, baseGroups[0]),
+            toKeyGroup(config.nameKeys || config.nameKey || config.firstNameKeys || config.firstNameKey, baseGroups[1]),
+            toKeyGroup(config.middleKeys || config.middleKey || config.middleNameKeys || config.middleNameKey, baseGroups[2]),
+            toKeyGroup(config.surnameKeys || config.surnameKey || config.surNameKeys || config.surNameKey || config.lastNameKeys || config.lastNameKey, baseGroups[3]),
+        ].filter((group) => Array.isArray(group) && group.length > 0);
+    }
+
+    return FULL_NAME_KEY_GROUPS.default;
+};
+
+const getFullNameOptions = (config) => {
+    if (!isPlainObject(config)) return {};
+    const {
+        preset,
+        lang,
+        locale,
+        keyGroups,
+        titleKeys,
+        titleKey,
+        nameKeys,
+        nameKey,
+        firstNameKeys,
+        firstNameKey,
+        middleKeys,
+        middleKey,
+        middleNameKeys,
+        middleNameKey,
+        surnameKeys,
+        surnameKey,
+        surNameKeys,
+        surNameKey,
+        lastNameKeys,
+        lastNameKey,
+        separator,
+        ...options
+    } = config;
+    return options;
+};
+
+const buildFullName = (data, config, separator = " ") => {
+    const groups = getFullNameGroups(config);
+    const fullNameSeparator = isPlainObject(config) && config.separator !== undefined ? config.separator : separator;
+    const options = getFullNameOptions(config);
+
+    return buildName(data, groups, fullNameSeparator, options);
 };
 
 module.exports = {
@@ -220,6 +331,8 @@ module.exports = {
     getPath,
     setPath,
     getFirstValue,
+    getFirstRowValue,
+    getFirstValueFromRows,
     pickByKeys,
     omitByKeys,
     renameKeys,

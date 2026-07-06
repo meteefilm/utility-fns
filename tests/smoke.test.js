@@ -23,6 +23,15 @@ assert.strictEqual(utils.getFirstValue(payload, ["customerId", "login"]), "fallb
 assert.strictEqual(utils.getFirstValue(payload, ["missing"], { defaultValue: "N/A" }), "N/A");
 assert.strictEqual(utils.getValue(payload, "USER_ID"), "  user-001 ");
 
+const payloadRows = [
+    { customer_id: "", login: "" },
+    { Customer_ID: "C001", login: "second-login" },
+    { customer_id: "C002" },
+];
+assert.strictEqual(utils.getFirstRowValue(payloadRows, ["customerId", "customer_id", "login"], { defaultValue: "N/A" }), "N/A");
+assert.strictEqual(utils.getFirstValueFromRows(payloadRows, ["customerId", "customer_id", "login"], { defaultValue: "N/A" }), "C001");
+assert.strictEqual(utils.getFirstValueFromRows(payloadRows, ["missing"], { defaultValue: "N/A" }), "N/A");
+
 assert.deepStrictEqual(utils.pickByKeys(payload, ["user_id", "missing"], { includeMissing: true, defaultValue: "" }), {
     user_id: "  user-001 ",
     missing: "",
@@ -41,6 +50,15 @@ assert.strictEqual(utils.joinText([" Title ", "", "First", null, "Last"]), "Titl
 assert.strictEqual(utils.buildName({ companyTitle: "Company", companyName: "Example Co., Ltd." }, ["companyTitle", "companyName"]), "Company Example Co., Ltd.");
 assert.strictEqual(utils.buildName({ Name: "First", SurName: "Last" }, [["name", "Name"], ["surName", "SurName"]]), "First Last");
 assert.strictEqual(utils.buildFullName({ titleName: "Title", Name: "First", SurName: "Last" }), "Title First Last");
+assert.strictEqual(utils.buildFullName({ TitleNameEn: "Mr.", NameEn: "John", SurNameEn: "Smith" }, "en"), "Mr. John Smith");
+assert.strictEqual(
+    utils.buildFullName(
+        { personTitle: "Dr.", first_name: "Ada", last_name: "Lovelace" },
+        { titleKeys: ["personTitle"], nameKeys: ["first_name"], surnameKeys: ["last_name"] }
+    ),
+    "Dr. Ada Lovelace"
+);
+assert.strictEqual(utils.buildFullName({ nameEn: "John", surNameEn: "Smith" }, { lang: "en", separator: "-" }), "John-Smith");
 
 assert.strictEqual(utils.safeExecute(() => JSON.parse("{"), "bad"), "bad");
 assert.strictEqual(utils.safeExecute(() => 10, 0), 10);

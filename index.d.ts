@@ -93,6 +93,32 @@ export interface ValidateRequiredValuesResult {
     missingAllIndexes: number[];
 }
 
+export type FullNamePreset = "default" | "th" | "en" | string;
+
+export interface BuildFullNameOptions extends GetFirstValueOptions {
+    preset?: FullNamePreset;
+    lang?: FullNamePreset;
+    locale?: FullNamePreset;
+    separator?: string;
+    keyGroups?: string[][];
+    titleKeys?: string[];
+    titleKey?: string;
+    nameKeys?: string[];
+    nameKey?: string;
+    firstNameKeys?: string[];
+    firstNameKey?: string;
+    middleKeys?: string[];
+    middleKey?: string;
+    middleNameKeys?: string[];
+    middleNameKey?: string;
+    surnameKeys?: string[];
+    surnameKey?: string;
+    surNameKeys?: string[];
+    surNameKey?: string;
+    lastNameKeys?: string[];
+    lastNameKey?: string;
+}
+
 //** Array **/
 export declare function indexOfMax(obj: ArrayUtils): string | number;
 export declare function indexOfList(obj: ArrayUtils): any;
@@ -170,6 +196,8 @@ export declare function getValue<T = any>(data: Record<string, any>, key: string
 export declare function getPath<T = any>(data: any, path: string | string[], defaultValue?: T): T;
 export declare function setPath<T = any>(data: any, path: string | string[], value: T): any;
 export declare function getFirstValue(data: Record<string, any>, keys: string[], options?: GetFirstValueOptions): any;
+export declare function getFirstRowValue(rows: Array<Record<string, any>>, keys: string[], options?: GetFirstValueOptions): any;
+export declare function getFirstValueFromRows(rows: Array<Record<string, any>>, keys: string[], options?: GetFirstValueOptions): any;
 export declare function pickByKeys(data: Record<string, any>, keys: string[], options?: PickByKeysOptions): Record<string, any>;
 export declare function omitByKeys(data: Record<string, any>, keys: string[], options?: { ignoreCase?: boolean }): Record<string, any>;
 export declare function renameKeys(data: Record<string, any>, keyMap: Record<string, string>, options?: { ignoreCase?: boolean; keepUnmapped?: boolean }): Record<string, any>;
@@ -177,7 +205,7 @@ export declare function mapKeys(data: Record<string, any>, mapper: (key: string,
 export declare function normalizeKeys(data: Record<string, any>, mode?: KeyTransformMode): Record<string, any>;
 export declare function joinText(values: any[], separator?: string, options?: { trim?: boolean }): string;
 export declare function buildName(data: Record<string, any>, keys: Array<string | string[]>, separator?: string, options?: GetFirstValueOptions): string;
-export declare function buildFullName(data: Record<string, any>, keyGroups?: string[][], separator?: string): string;
+export declare function buildFullName(data: Record<string, any>, config?: string[][] | FullNamePreset | BuildFullNameOptions, separator?: string): string;
 
 //** Safe **/
 export declare function safeExecute<T>(fns: (() => T) | T, defaultValue?: T | null): T | null;

@@ -1,14 +1,25 @@
 # utility-fns
 
+[![npm version](https://img.shields.io/npm/v/utility-fns.svg)](https://www.npmjs.com/package/utility-fns)
+[![npm downloads](https://img.shields.io/npm/dm/utility-fns.svg)](https://www.npmjs.com/package/utility-fns)
+[![license](https://img.shields.io/npm/l/utility-fns.svg)](LICENSE)
+[![CI](https://github.com/meteefilm/utility-fns/actions/workflows/ci.yml/badge.svg)](https://github.com/meteefilm/utility-fns/actions/workflows/ci.yml)
+
 Shared JavaScript utility functions for company Node, Next.js, and React projects.
 
 ```bash
 npm install utility-fns
 ```
 
+## Why This Package
+
+`utility-fns` keeps common helper code in one package so teams do not need to copy/paste form validation, null handling, date formatting, UUID generation, object mapping, string cleanup, and payload preparation between projects.
+
+It is intentionally CommonJS-first for compatibility with existing Node, Next.js, and React codebases, and includes TypeScript declarations for editor autocomplete.
+
 ## Version 2
 
-`utility-fns@2.0.0` keeps the old CommonJS entrypoint and common function names, while adding helpers for object mapping, form validation, payload cleanup, UUID generation, strings, dates, and locale data.
+`utility-fns@2.x` keeps the old CommonJS entrypoint and common function names, while adding helpers for object mapping, form validation, payload cleanup, UUID generation, strings, dates, and locale data.
 
 ```js
 const {
@@ -36,12 +47,72 @@ const {
 - UUID helpers
 - Locale constants
 
+## Quick Examples
+
+Null/default helpers:
+
+```js
+NullString(null); // ""
+NullInt(null); // 0
+NullArray(null); // []
+toStringSafe(0); // "0"
+isBlank(" "); // true
+```
+
+Form validation:
+
+```js
+const valid = reqKeys(formData, ["roleId", "status"], ["seq"], true);
+const result = reqCheck(formData, ["roleId", "status"], ["seq"], true);
+```
+
+Payload cleanup:
+
+```js
+const payload = cleanPayload(formData, {
+  trim: true,
+  removeEmpty: true,
+});
+```
+
+Object mapping:
+
+```js
+const userId = getFirstValue(data, ["userId", "user_id", "login"]);
+const displayName = buildName(data, ["companyTitle", "companyName"]);
+```
+
+Array payload:
+
+```js
+const firstRowId = getFirstRowValue(dataList, ["customerId", "customer_id"]);
+const firstFoundId = getFirstValueFromRows(dataList, ["customerId", "customer_id"]);
+```
+
+UUID:
+
+```js
+const id = generateUUID();
+```
+
 ## Object Helpers
 
 Use `getFirstValue` when payload keys can differ by casing or naming convention.
 
 ```js
 const userId = getFirstValue(payload, ["userId", "user_id", "username", "login"]);
+```
+
+For array data, use `getFirstRowValue` when only the first row should be checked.
+
+```js
+const customerId = getFirstRowValue(dataList, ["customerId", "customer_id"]);
+```
+
+Use `getFirstValueFromRows` when any row can contain the first usable value.
+
+```js
+const customerId = getFirstValueFromRows(dataList, ["customerId", "customer_id"]);
 ```
 
 Use `buildName` to compose any label from selected keys.
@@ -58,6 +129,22 @@ const fullName = buildFullName({
   titleName: "Title",
   Name: "First",
   SurName: "Last",
+});
+```
+
+Use the built-in English preset when the source data uses English-name keys.
+
+```js
+const fullNameEN = buildFullName(grantor, "en");
+```
+
+Use an options object when a project has custom key names.
+
+```js
+const fullName = buildFullName(grantor, {
+  titleKeys: ["personTitle"],
+  nameKeys: ["NameEn", "nameEn", "Name", "name"],
+  surnameKeys: ["surNameEn", "surName"],
 });
 ```
 
@@ -235,3 +322,17 @@ TH_CALENDAR_LOCALE;
 ## Migration Notes
 
 See `MIGRATION_V2.md` for upgrade notes and compatibility details.
+
+## Package Health
+
+- Security policy: `SECURITY.md`
+- Contributing guide: `CONTRIBUTING.md`
+- Changelog: `CHANGELOG.md`
+- Tests: `npm test`
+- Dry-run package check: `npm run pack:dry`
+
+## Compatibility
+
+- Node.js 14 and newer
+- CommonJS entrypoint: `require("utility-fns")`
+- TypeScript declarations: `index.d.ts`
