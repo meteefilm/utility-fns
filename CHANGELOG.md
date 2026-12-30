@@ -2,6 +2,14 @@
 
 All notable changes to `utility-fns` are documented here.
 
+## 2.2.0 (unreleased)
+
+- Treat unzoned calendar strings as UTC in the new date helpers and reject impossible dates.
+- Preserve draft rows for missing IDs and type absent counts as optional.
+- Add `uniqueBy`, `countBy`, `sumBy`, `upsertBy` and `removeBy` for arrays of records.
+- Add `toTimestamp` and stable `sortByDate` with invalid dates last in either direction.
+- Include TypeScript declarations and tests for all seven helpers.
+
 ## 2.1.0
 
 - Add array-data helpers `getFirstRowValue` and `getFirstValueFromRows` for `getFirstValue`-style lookup in row lists.

@@ -120,4 +120,5 @@ assert.ok(utils.parseDateInt("20240102") instanceof Date);
 assert.strictEqual(utils.EN_MONTH_NAMES[0], "January");
 assert.strictEqual(utils.getMonthData("1", "value", "label", "EN"), "January");
 
+require("./array-date.test");
 console.log("utility-fns smoke tests passed");

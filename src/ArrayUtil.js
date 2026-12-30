@@ -157,6 +157,76 @@ const groupBy = (items, keySelector) => {
     }, {});
 };
 
+// Do not coerce objects or treat 0 and false as missing IDs.
+const isMissingKey = value => {
+    if (typeof value === "string") return NullUtil.isBlank(value);
+    return typeof value !== "boolean" && !Number.isFinite(value);
+};
+
+const uniqueBy = (items, key, { keep = "first", missing = "keep" } = {}) => {
+    const rows = ConvertUtil.TypeConverter.array(items);
+    const keys = Array.isArray(key) ? key : [key];
+    if (!keys.length) return rows.slice();
+
+    // Nested maps preserve key types and avoid collisions between composite values.
+    const seen = new Map();
+    const result = [];
+    const last = keep === "last";
+    for (let i = 0; i < rows.length; i++) {
+        const row = rows[last ? rows.length - 1 - i : i];
+        const values = keys.map(field => row?.[field]);
+        if (values.some(isMissingKey)) {
+            if (missing !== "drop") result.push(row);
+            continue;
+        }
+        let level = seen;
+        for (let j = 0; j < values.length - 1; j++) {
+            const value = values[j];
+            if (!level.has(value)) level.set(value, new Map());
+            level = level.get(value);
+        }
+        const leaf = values[values.length - 1];
+        if (!level.has(leaf)) {
+            level.set(leaf, true);
+            result.push(row);
+        }
+    }
+    return last ? result.reverse() : result;
+};
+
+const countBy = (items, key) => {
+    const counts = Object.create(null);
+    for (const row of ConvertUtil.TypeConverter.array(items)) {
+        const value = row?.[key];
+        if (isMissingKey(value)) continue;
+        const name = String(value);
+        counts[name] = (counts[name] ?? 0) + 1;
+    }
+    return counts;
+};
+
+const sumBy = (items, key) => ConvertUtil.TypeConverter.array(items).reduce((total, row) => {
+    const value = row?.[key];
+    if (typeof value !== "number" && typeof value !== "string") return total;
+    return total + ConvertUtil.convertNumber(value);
+}, 0);
+
+const upsertBy = (items, item, key) => {
+    const rows = ConvertUtil.TypeConverter.array(items).slice();
+    const value = item?.[key];
+    if (isMissingKey(value)) return rows;
+    const index = rows.findIndex(row => row?.[key] === value);
+    if (index === -1) rows.push(item);
+    else rows[index] = item;
+    return rows;
+};
+
+const removeBy = (items, key, value) => {
+    const rows = ConvertUtil.TypeConverter.array(items);
+    if (isMissingKey(value)) return rows.slice();
+    return rows.filter(row => row?.[key] !== value);
+};
+
 // export
 module.exports = {
     sortAndOrderList,
@@ -168,4 +238,9 @@ module.exports = {
     indexOfList,
     indexOfMax,
     groupBy,
+    uniqueBy,
+    countBy,
+    sumBy,
+    upsertBy,
+    removeBy,
 };

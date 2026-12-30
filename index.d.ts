@@ -128,6 +128,23 @@ export declare function sortIndexOfList(obj: ArrayUtils): any;
 export declare function sortList(obj: SortArrayUtils): any | [] | object;
 export declare function sortAndOrderList(obj: SortArrayUtils): any | [] | object;
 export declare function SAOList(obj: SortArrayUtils): any | [] | object;
+export interface UniqueByOptions {
+    keep?: "first" | "last";
+    missing?: "keep" | "drop";
+}
+type RowList<T> = readonly T[] | null | undefined;
+export declare function uniqueBy<T>(items: RowList<T>, key: keyof T | readonly (keyof T)[], options?: UniqueByOptions): T[];
+/** A null-prototype dictionary. Even Object method names can be count keys. */
+type CountDictionary = Partial<Record<string, number>> & {
+    [K in keyof Object]?: number;
+};
+export declare function countBy<T>(items: RowList<T>, key: keyof T): CountDictionary;
+export declare function sumBy<T>(items: RowList<T>, key: keyof T): number;
+export declare function upsertBy<T>(items: RowList<T>, item: T, key: keyof T): T[];
+export declare function removeBy<T, K extends keyof T>(items: RowList<T>, key: K, value: T[K]): T[];
+export declare function toTimestamp(value: Date | string | number | null | undefined): number | null;
+export declare function sortByDate<T>(items: RowList<T>, key: keyof T, direction?: "asc" | "desc"): T[];
+
 export declare const groupBy: <T extends Record<string, any>>(items: Array<T>, keySelector: Function | string) => Record<string, T[]>;
 
 //** Date */

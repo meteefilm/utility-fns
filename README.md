@@ -301,6 +301,73 @@ groupBy(users, "department");
 findList({ arr: options, code: "A", key: "value", name: "label" });
 ```
 
+### Array and date helpers in 2.2.0
+
+```js
+const {
+  uniqueBy, countBy, sumBy, upsertBy, removeBy, toTimestamp, sortByDate,
+} = require("utility-fns");
+
+const rows = [
+  { id: 1, status: "open", amount: "12.50", date: "2026-01-01" },
+  { id: 2, status: "open", amount: 3, date: null },
+  { id: 1, status: "paid", amount: 4, date: "2026-01-03" },
+];
+
+uniqueBy(rows, "id"); // first two rows
+uniqueBy(rows, "id", { keep: "last", missing: "drop" }); // IDs [2, 1]
+uniqueBy(rows, ["id", "status"]); // all three rows
+countBy(rows, "status").open; // 2
+sumBy(rows, "amount"); // 19.5
+upsertBy(rows, { ...rows[1], amount: 5 }, "id"); // replace ID 2
+removeBy(rows, "id", 1); // only ID 2 remains
+toTimestamp("1970-01-01T00:00:00Z"); // 0
+sortByDate(rows, "date", "desc"); // Jan 3, Jan 1, null
+```
+
+These helpers read direct fields. Array results are new arrays that share the retained row objects. A missing or non-array list behaves like an empty list.
+
+### Keys and updates
+
+Use nonblank strings, finite numbers or booleans as IDs. Both `0` and `false` are valid. Strings keep their original case and spacing. Missing keys include null, undefined, blank text, NaN, infinities and unsupported values such as objects, arrays, symbols and BigInts.
+
+- `uniqueBy` keeps the first occurrence by default. With `keep: "last"`, retained rows follow their last occurrence order. If any part of a composite key is missing, the row stays separate unless `missing: "drop"` is set. An empty key list returns a copy.
+- `upsertBy` replaces the first match with the complete supplied row or appends it. Fields omitted from the replacement are lost. Spread the old row first when editing only some fields.
+- `removeBy(list, key, value)` removes all strict matches. Both update helpers return an unchanged copy when the incoming key value is missing. Numeric and string IDs are distinct for updates and deduplication.
+
+```js
+const drafts = [{ id: 0 }, { id: null }, {}];
+removeBy(drafts, "id", undefined); // all three rows remain
+removeBy(drafts, "id", 0); // only the two unsaved rows remain
+uniqueBy(drafts, "id", { missing: "drop" }); // [{ id: 0 }]
+```
+
+### Counts and totals
+
+`countBy` skips missing keys. It converts keys to strings, so `1` and `"1"` share a count. Absent keys return `undefined`. The dictionary has no prototype. Names such as `__proto__`, `constructor` and `hasOwnProperty` can hold counts. Use `groupBy` to retrieve the rows in each group.
+
+```js
+const counts = countBy(rows, "status");
+const closed = counts.closed ?? 0;
+const hasOpen = Object.prototype.hasOwnProperty.call(counts, "open");
+```
+
+`sumBy` uses `convertNumber` for numbers and numeric strings. It accepts `"1e3"` (1000) and `"0x10"` (16). Formatted strings such as `"1,000.50"`, booleans and non-finite inputs contribute zero. Normalize formatted amounts before summing. Standard JavaScript floating-point precision applies.
+
+### Dates and time zones
+
+`toTimestamp` accepts a valid Date, numeric epoch milliseconds or a calendar string. It returns epoch milliseconds or `null`. Strings use `YYYY-MM-DD` with an optional time after a space or `T`. Time requires `HH:mm` and can include seconds and one to three fractional digits. Use `Z` or `±HH:mm` after the time for an explicit offset. Date-only and unzoned date-time strings both use **UTC**. To represent local wall time, supply its offset or pass a Date.
+
+```js
+toTimestamp("1970-01-01"); // 0
+toTimestamp("1970-01-01 01:00:00"); // 3600000
+toTimestamp("1970-01-01T07:00:00+07:00"); // 0
+toTimestamp("2026-02-29"); // null
+toTimestamp("1700000000000"); // null, pass milliseconds as a number
+```
+
+`sortByDate` applies the same rules. It defaults to `"asc"` and accepts `"desc"`. Equal times retain their input order. Missing and invalid dates stay last in either direction. The source array remains in its original order.
+
 ## Tree Helpers
 
 ```js

@@ -1,5 +1,6 @@
 "use strict";
 
+const { convertDate } = require("./ConvertUtil");
 const { indexOfList } = require("./ArrayUtil");
 const { NullString } = require("./NullUtil");
 const { TH_CALENDAR_LOCALE } = require("./LocaleUtil");
@@ -426,6 +427,36 @@ const formatThaiDate = (date, withTime = false) => {
   return formatDateTH({ date, type: withTime });
 };
 
+// Parse calendar fields before native Date can roll invalid days into the next month.
+const timestampPattern = /^(\d{4}-\d{2}-\d{2})(?:[ T]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.(\d{1,3}))?)?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?$/;
+
+const toTimestamp = (value) => {
+  if (typeof value === "string") {
+    const match = timestampPattern.exec(value.trim());
+    if (!match) return null;
+    const [, day, hour, minute, second = "00", fraction = "", zone = "Z"] = match;
+    const calendar = convertDate(day + "T00:00:00Z");
+    if (!calendar || calendar.toISOString().slice(0, 10) !== day) return null;
+    if (!hour) return calendar.getTime();
+    value = day + "T" + hour + ":" + minute + ":" + second + "." + fraction.padEnd(3, "0") + zone;
+  }
+  const date = convertDate(value);
+  return date ? date.getTime() : null;
+};
+
+const sortByDate = (items, key, direction = "asc") => {
+  if (!Array.isArray(items)) return [];
+  const order = direction === "desc" ? -1 : 1;
+  return items
+    .map(row => ({ row, time: toTimestamp(row?.[key]) }))
+    .sort((a, b) => {
+      if (a.time === null) return b.time === null ? 0 : 1;
+      if (b.time === null) return -1;
+      return order * (a.time - b.time);
+    })
+    .map(entry => entry.row);
+};
+
 const parseDateInt = (value, format = "auto") => {
   try {
     const ConvertUtil = require("./ConvertUtil");
@@ -454,5 +485,7 @@ module.exports = {
   formatDateTH,
   formatDateTHSession,
   formatDateInt,
+  toTimestamp,
+  sortByDate,
   parseDateInt
 }

@@ -1,11 +1,12 @@
 {
   "name": "utility-fns",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Shared JavaScript utility functions for company Node, Next.js, and React projects",
   "main": "./index.js",
   "types": "./index.d.ts",
   "scripts": {
     "test": "node tests/smoke.test.js",
+    "test:types": "tsc --strict --noEmit --target es2020 --module commonjs tests/array-date.types.ts",
     "pack:dry": "npm pack --dry-run",
     "prepack": "npm test"
   },
@@ -78,5 +79,8 @@
   "homepage": "https://github.com/meteefilm/utility-fns#readme",
   "dependencies": {
     "numeral": "^2.0.6"
+  },
+  "devDependencies": {
+    "typescript": "5.6.2"
   }
 }

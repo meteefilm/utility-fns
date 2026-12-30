@@ -21,6 +21,11 @@ module.exports.sortList = ArrayUtil.sortList;
 module.exports.sortAndOrderList = ArrayUtil.sortAndOrderList;
 module.exports.SAOList = ArrayUtil.sortAndOrderList;
 module.exports.groupBy = ArrayUtil.groupBy;
+module.exports.uniqueBy = ArrayUtil.uniqueBy;
+module.exports.countBy = ArrayUtil.countBy;
+module.exports.sumBy = ArrayUtil.sumBy;
+module.exports.upsertBy = ArrayUtil.upsertBy;
+module.exports.removeBy = ArrayUtil.removeBy;
 
 /** ConvertUtil **/
 const ConvertUtil = require('./src/ConvertUtil');
@@ -156,6 +161,8 @@ module.exports.formatThaiDate = DateUtil.formatThaiDate;
 module.exports.formatDateSession = DateUtil.formatDateInt;
 module.exports.formatDateInt = DateUtil.formatDateInt;
 module.exports.parseDateInt = DateUtil.parseDateInt;
+module.exports.toTimestamp = DateUtil.toTimestamp;
+module.exports.sortByDate = DateUtil.sortByDate;
 module.exports.formatDI = DateUtil.formatDateInt;
 module.exports.formatDateTH = DateUtil.formatDateTH;
 module.exports.formatDateTHSession = DateUtil.formatDateTHSession;
