@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("assert");
+const { execFileSync } = require("child_process");
 const utils = require("../index");
 
 const validCitizenId = "1101700203450";
@@ -116,6 +117,19 @@ assert.match(utils.formatDateTime(new Date("2024-01-02T03:04:05")), /^\d{4}-\d{2
 assert.match(utils.formatDateOnly(new Date("2024-01-02T03:04:05")), /^\d{4}-\d{2}-\d{2}$/);
 assert.match(utils.formatDateCompact(new Date("2024-01-02T03:04:05"), true), /^\d{14}$/);
 assert.ok(utils.parseDateInt("20240102") instanceof Date);
+
+// Exercise both signs of fractional UTC offsets without changing the runner's timezone.
+for (const TZ of ["Asia/Kathmandu", "America/St_Johns"]) {
+  execFileSync(process.execPath, ["-e", `
+    const assert = require("assert");
+    const utils = require("../index");
+    const date = new Date(2024, 0, 1, 0, 5, 6);
+    assert.strictEqual(utils.formatDateTime(date), "2024-01-01 00:05:06");
+    assert.strictEqual(utils.formatDateCompact(date, true), "20240101000506");
+    assert.strictEqual(utils.formatThaiDate(date, true), "01/01/2567 00:05:06");
+    assert.strictEqual(utils.formatDateTHSession({ date, format: 1 }), "25670101");
+  `], { cwd: __dirname, env: { ...process.env, TZ } });
+}
 
 assert.strictEqual(utils.EN_MONTH_NAMES[0], "January");
 assert.strictEqual(utils.getMonthData("1", "value", "label", "EN"), "January");
