@@ -108,22 +108,24 @@ const initData = {
   regStr: "-",
 }
 
+// Apply the offset at the original instant, including partial hours and DST.
+const localDateTimeParts = (date) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().split("T");
+};
+
 /**
  * Main Convert Dete Fns
  */
 const mainConvertDate = (date = "", time = false, format = 0) => {
   if (date && NullString(date) !== "" && date !== "null") {
-    let cur_date = new Date(date);
+    const cur_date = new Date(date);
     if (isNaN(cur_date.getTime())) {
       console.warn("Invalid date input:", date);
       return "";
     }
 
-    let timezoneOffset = cur_date.getTimezoneOffset() / 60;
-    cur_date.setHours(cur_date.getHours() - timezoneOffset);
-    cur_date = cur_date.toISOString().replace("T", " ").replace("Z", "");
-
-    let _data = cur_date.split(" ");
+    const _data = localDateTimeParts(cur_date);
     let day = _data[0];
     if (day.split("-").length === 3 && format === 1) {
       let _day = _data[0].split("-");
@@ -353,12 +355,7 @@ const formatDateAPI = ({
 
 const formatDateTH = ({ date = "", type = false } = { ...initData, type: false }) => {
   if (date && NullString(date) !== "" && date !== "null") {
-    let cur_date = new Date(date);
-    let timezoneOffset = cur_date.getTimezoneOffset() / 60;
-    cur_date.setHours(cur_date.getHours() - timezoneOffset);
-    cur_date = cur_date.toISOString().replace("T", " ").replace("Z", "");
-
-    let _data = cur_date.split(" ");
+    const _data = localDateTimeParts(new Date(date));
     let _inDay = _data[0].split("-");
 
     if (type === true) {
@@ -373,12 +370,7 @@ const formatDateTH = ({ date = "", type = false } = { ...initData, type: false }
 
 const formatDateTHSession = ({ date = "", type = false, format = 0 } = { ...initData, type: false }) => {
   if (date && NullString(date) !== "" && date !== "null") {
-    let cur_date = new Date(date);
-    let timezoneOffset = cur_date.getTimezoneOffset() / 60;
-    cur_date.setHours(cur_date.getHours() - timezoneOffset);
-    cur_date = cur_date.toISOString().replace("T", " ").replace("Z", "");
-
-    let _data = cur_date.split(" ");
+    const _data = localDateTimeParts(new Date(date));
     let _inDay = _data[0].split("-");
     let newDate = ""
     if (format === 1) {
